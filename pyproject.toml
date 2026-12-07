@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-bdd"
+version = "0.1.0"
+description = "A project-mounted BDD harness for explicit behavior contracts and deterministic verification."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["PyYAML>=6.0"]
+
+[project.scripts]
+harness = "agent_bdd.cli:main"
+agent-bdd = "agent_bdd.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["agent_bdd*"]
+
+[dependency-groups]
+dev = []

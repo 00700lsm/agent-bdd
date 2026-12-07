@@ -1,0 +1,57 @@
+"""Path-scoped context lookup using a deterministic prefix trie."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from .core import ContractError, load_yaml
+
+
+@dataclass
+class TrieNode:
+    children: dict[str, "TrieNode"] = field(default_factory=dict)
+    rules: list[dict[str, Any]] = field(default_factory=list)
+
+
+class ContextTrie:
+    def __init__(self) -> None:
+        self.root = TrieNode()
+
+    def insert(self, scope: str, rule: dict[str, Any]) -> None:
+        node = self.root
+        for segment in _segments(scope):
+            node = node.children.setdefault(segment, TrieNode())
+        node.rules.append(rule)
+
+    def resolve(self, target: str) -> list[dict[str, Any]]:
+        node = self.root
+        matches = list(node.rules)
+        for segment in _segments(target):
+            node = node.children.get(segment)
+            if node is None:
+                break
+            matches.extend(node.rules)
+        return matches
+
+
+def _segments(value: str) -> list[str]:
+    return [part for part in value.replace("\\", "/").strip("/").split("/") if part and part != "."]
+
+
+def load_context_trie(project_root: Path) -> ContextTrie:
+    trie = ContextTrie()
+    context_dir = project_root / ".harness" / "01_CONTEXT_TRIE"
+    if not context_dir.exists():
+        return trie
+    paths = sorted(context_dir.rglob("*.yaml")) + sorted(context_dir.rglob("*.yml"))
+    for path in paths:
+        data = load_yaml(path)
+        if not isinstance(data, dict):
+            raise ContractError(f"{path}: context rule must be a mapping")
+        scope = data.get("scope")
+        if not isinstance(scope, str) or not scope.strip():
+            raise ContractError(f"{path}: scope must be a non-empty path prefix")
+        trie.insert(scope, data)
+    return trie
