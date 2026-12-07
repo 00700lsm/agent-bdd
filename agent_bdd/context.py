@@ -61,5 +61,8 @@ def load_context_trie(project_root: Path) -> ContextTrie:
         scope = data.get("scope")
         if not isinstance(scope, str) or not scope.strip():
             raise ContractError(f"{path}: scope must be a non-empty path prefix")
-        trie.insert(scope, data)
+        try:
+            trie.insert(scope, data)
+        except ValueError as exc:
+            raise ContractError(f"{path}: {exc}") from exc
     return trie
