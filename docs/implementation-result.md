@@ -7,8 +7,8 @@
 - **상태:** `main` 반영 및 GitHub Actions 검증 완료.
 - **검증:** 단위 테스트 17개 통과, `uvx` 엔트리포인트 확인 통과, 커밋 제목 검사 통과.
 - **초기 구현 커밋:** `7a4bee5888e7949e25eb628238902b3284f3a69c`
-- **검증 보완 커밋:** `7f0b23a3d1ff86f248665174a20ae59f048e693a`
-- **CI:** [Tests — 17 passed](https://github.com/00700lsm/agent-bdd/actions/runs/47756330201) · [Commit version](https://github.com/00700lsm/agent-bdd/actions/runs/47756330166)
+- **검증 보완 커밋:** `fa7d3db3b302d60c5129ad522ded7ec30cec98aa`
+- **CI:** [Tests — 17 passed](https://github.com/00700lsm/agent-bdd/actions/runs/47756553808) · [Commit version](https://github.com/00700lsm/agent-bdd/actions/runs/47756553790)
 - **릴리스:** 패키지 버전은 `0.1.0`; Git 태그 `v0.1.0`은 아직 발행하지 않음.
 
 ## 1. 결과 요약
