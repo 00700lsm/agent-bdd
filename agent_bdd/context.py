@@ -37,7 +37,15 @@ class ContextTrie:
 
 
 def _segments(value: str) -> list[str]:
-    return [part for part in value.replace("\\", "/").strip("/").split("/") if part and part != "." and part != ".."]
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("target path must be a non-empty relative path")
+    normalized = value.replace("\\", "/")
+    if normalized.startswith("/") or (len(normalized) > 1 and normalized[1] == ":"):
+        raise ValueError(f"absolute paths are not allowed: {value!r}")
+    parts = normalized.strip("/").split("/")
+    if any(part in {"", ".", ".."} for part in parts):
+        raise ValueError(f"path must not contain empty, '.' or '..' segments: {value!r}")
+    return parts
 
 
 def load_context_trie(project_root: Path) -> ContextTrie:

@@ -34,3 +34,31 @@ class CliTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HardeningCliTests(unittest.TestCase):
+    def test_null_state_is_not_silently_accepted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_project(root)
+            state = root / "state.json"
+            state.write_text("null", encoding="utf-8")
+            errors, _ = verify_project(root, state)
+            self.assertTrue(any("root must be an object" in error for error in errors))
+
+    def test_empty_contract_directory_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_project(root)
+            (root / ".harness/02_BEHAVIORS/example.bdd.yaml").unlink()
+            errors, count = verify_project(root)
+            self.assertEqual(count, 0)
+            self.assertTrue(any("No BDD contracts found" in error for error in errors))
+
+    def test_missing_behavior_directory_is_recorded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            errors, count = verify_project(root)
+            self.assertEqual(count, 0)
+            self.assertTrue(errors)
+            self.assertTrue((root / ".harness/03_LEDGER/executions.jsonl").exists())

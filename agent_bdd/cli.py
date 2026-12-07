@@ -96,10 +96,18 @@ def capture_incident(root: Path, incident: str, contract_id: str | None = None) 
 def verify_project(root: Path, state_path: Path | None = None) -> tuple[list[str], int]:
     root = root.expanduser().resolve()
     folder = root / ".harness/02_BEHAVIORS"
-    if not folder.exists():
-        return [f"Missing behavior directory: {folder}"], 0
-    errors, contracts, seen = [], [], set()
-    paths = sorted(folder.rglob("*.bdd.yaml")) + sorted(folder.rglob("*.bdd.yml"))
+    errors: list[str] = []
+    contracts: list[tuple[Path, dict]] = []
+    seen: set[str] = set()
+
+    if not folder.is_dir():
+        errors.append(f"Missing behavior directory: {folder}")
+        paths: list[Path] = []
+    else:
+        paths = sorted(folder.rglob("*.bdd.yaml")) + sorted(folder.rglob("*.bdd.yml"))
+        if not paths:
+            errors.append(f"No BDD contracts found in: {folder}")
+
     for path in paths:
         try:
             contract = load_yaml(path)
@@ -113,22 +121,40 @@ def verify_project(root: Path, state_path: Path | None = None) -> tuple[list[str
                 errors.append(f"{path}: duplicate contract id {contract['id']!r}")
             seen.add(contract["id"])
             contracts.append((path, contract))
+
     state = None
-    if state_path:
+    state_loaded = False
+    if state_path is not None:
+        resolved_state_path = state_path.expanduser().resolve()
         try:
-            state = json.loads(state_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as exc:
-            errors.append(f"Cannot read state JSON {state_path}: {exc}")
-    if state_path and state is not None:
+            state = json.loads(resolved_state_path.read_text(encoding="utf-8"))
+            if not isinstance(state, dict):
+                errors.append(f"State JSON root must be an object: {resolved_state_path}")
+            else:
+                state_loaded = True
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
+            errors.append(f"Cannot read state JSON {resolved_state_path}: {exc}")
+
+    if state_loaded:
         for path, contract in contracts:
-            errors.extend(f"{path.relative_to(root)}: {e}" for e in evaluate_contract_state(contract, state))
+            errors.extend(
+                f"{path.relative_to(root)}: {failure}"
+                for failure in evaluate_contract_state(contract, state)
+            )
+
     try:
         load_context_trie(root)
     except ContractError as exc:
         errors.append(str(exc))
-    append_record(root, {"command": "verify", "contracts_checked": len(contracts),
-                         "state_supplied": bool(state_path), "status": "failed" if errors else "passed",
-                         "errors": errors})
+
+    append_record(root, {
+        "command": "verify",
+        "contracts_checked": len(contracts),
+        "state_supplied": state_path is not None,
+        "state_loaded": state_loaded,
+        "status": "failed" if errors else "passed",
+        "errors": errors,
+    })
     return errors, len(contracts)
 
 

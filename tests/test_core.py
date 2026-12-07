@@ -44,3 +44,25 @@ class ContextTrieTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HardeningTests(unittest.TestCase):
+    def test_boolean_is_not_equal_to_integer(self):
+        self.assertFalse(evaluate_predicate({"x": True}, {"field": "x", "op": "eq", "value": 1}))
+
+    def test_incompatible_types_do_not_compare(self):
+        self.assertFalse(evaluate_predicate({"x": "10"}, {"field": "x", "op": "lt", "value": 20}))
+
+    def test_scalar_does_not_support_contains(self):
+        self.assertFalse(evaluate_predicate({"x": 10}, {"field": "x", "op": "contains", "value": 1}))
+
+    def test_context_trie_rejects_parent_traversal(self):
+        trie = ContextTrie()
+        with self.assertRaises(ValueError):
+            trie.insert("../outside", {"name": "unsafe"})
+        with self.assertRaises(ValueError):
+            trie.resolve("../outside/file.py")
+
+    def test_context_trie_rejects_absolute_path(self):
+        with self.assertRaises(ValueError):
+            ContextTrie().resolve("/etc/passwd")

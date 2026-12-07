@@ -30,12 +30,17 @@ def _validate_predicate(predicate: Any, location: str) -> list[str]:
         return [f"{location}: predicate must be a mapping"]
     field = predicate.get("field")
     operator = predicate.get("op")
-    if not isinstance(field, str) or not field.strip():
-        errors.append(f"{location}: 'field' must be a non-empty string")
+    if not isinstance(field, str) or not re.fullmatch(r"[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*", field):
+        errors.append(f"{location}: 'field' must be a safe dotted path")
     if not isinstance(operator, str) or operator not in SUPPORTED_OPERATORS:
         errors.append(f"{location}: unsupported operator {operator!r}")
-    if isinstance(operator, str) and operator not in {"exists", "not_exists"} and "value" not in predicate:
+    if isinstance(operator, str) and operator in {"exists", "not_exists"} and "value" in predicate:
+        errors.append(f"{location}: operator {operator!r} does not accept 'value'")
+    elif isinstance(operator, str) and operator not in {"exists", "not_exists"} and "value" not in predicate:
         errors.append(f"{location}: operator {operator!r} requires 'value'")
+    unknown = set(predicate) - {"field", "op", "value"}
+    if unknown:
+        errors.append(f"{location}: unknown predicate keys: {sorted(unknown)}")
     return errors
 
 
@@ -51,7 +56,10 @@ def validate_contract(contract: Any, source: str = "<memory>") -> list[str]:
         errors.append(f"{source}: id must be 2-80 safe characters")
     if not isinstance(contract.get("feature"), str) or not contract["feature"].strip():
         errors.append(f"{source}: feature must be a non-empty string")
-    given = contract.get("given", {})
+    unknown_root = set(contract) - {"spec_version", "id", "feature", "description", "draft", "given", "when", "then"}
+    if unknown_root:
+        errors.append(f"{source}: unknown contract keys: {sorted(unknown_root)}")
+    given = contract.get("given")
     if not isinstance(given, dict):
         errors.append(f"{source}: given must be a mapping")
     else:
@@ -61,12 +69,12 @@ def validate_contract(contract: Any, source: str = "<memory>") -> list[str]:
         else:
             for index, predicate in enumerate(predicates):
                 errors.extend(_validate_predicate(predicate, f"{source}: given.state[{index}]"))
-    when = contract.get("when", {})
+    when = contract.get("when")
     if not isinstance(when, dict):
         errors.append(f"{source}: when must be a mapping")
     elif not isinstance(when.get("action"), (str, dict)):
         errors.append(f"{source}: when.action must be a string or mapping")
-    then = contract.get("then", {})
+    then = contract.get("then")
     if not isinstance(then, dict):
         errors.append(f"{source}: then must be a mapping")
     else:
@@ -103,8 +111,8 @@ def evaluate_predicate(state: Any, predicate: dict[str, Any]) -> bool:
         return False
     expected = predicate["value"]
     try:
-        if op == "eq": return actual == expected
-        if op == "ne": return actual != expected
+        if op == "eq": return type(actual) is type(expected) and actual == expected
+        if op == "ne": return not (type(actual) is type(expected) and actual == expected)
         if op == "lt": return actual < expected
         if op == "lte": return actual <= expected
         if op == "gt": return actual > expected
