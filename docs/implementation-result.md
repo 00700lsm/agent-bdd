@@ -5,9 +5,10 @@
 - **기준 버전:** `0.1.0`
 - **구현 범위:** 원본 `bdd.md`를 바탕으로 한 초기 CLI MVP
 - **상태:** `main` 반영 및 GitHub Actions 검증 완료.
-- **검증:** 단위 테스트 16개 통과, `uvx` 엔트리포인트 확인 통과, 커밋 제목 검사 통과.
-- **구현 커밋:** `7a4bee5888e7949e25eb628238902b3284f3a69c`
-- **CI:** [Tests](https://github.com/00700lsm/agent-bdd/actions/runs/47755959909) · [Commit version](https://github.com/00700lsm/agent-bdd/actions/runs/47755959889)
+- **검증:** 단위 테스트 17개 통과, `uvx` 엔트리포인트 확인 통과, 커밋 제목 검사 통과.
+- **초기 구현 커밋:** `7a4bee5888e7949e25eb628238902b3284f3a69c`
+- **검증 보완 커밋:** `7f0b23a3d1ff86f248665174a20ae59f048e693a`
+- **CI:** [Tests — 17 passed](https://github.com/00700lsm/agent-bdd/actions/runs/47756330201) · [Commit version](https://github.com/00700lsm/agent-bdd/actions/runs/47756330166)
 - **릴리스:** 패키지 버전은 `0.1.0`; Git 태그 `v0.1.0`은 아직 발행하지 않음.
 
 ## 1. 결과 요약
