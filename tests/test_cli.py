@@ -62,3 +62,16 @@ class HardeningCliTests(unittest.TestCase):
             self.assertEqual(count, 0)
             self.assertTrue(errors)
             self.assertTrue((root / ".harness/03_LEDGER/executions.jsonl").exists())
+
+
+class InvalidContextCliTests(unittest.TestCase):
+    def test_invalid_context_path_is_reported_and_recorded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_project(root)
+            rule = root / ".harness/01_CONTEXT_TRIE/unsafe.yaml"
+            rule.write_text("scope: ../outside\nconstraints: []\n", encoding="utf-8")
+            errors, _ = verify_project(root)
+            self.assertTrue(any(".." in error for error in errors))
+            ledger = root / ".harness/03_LEDGER/executions.jsonl"
+            self.assertTrue(ledger.exists())
