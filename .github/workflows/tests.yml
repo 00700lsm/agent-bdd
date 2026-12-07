@@ -18,5 +18,7 @@ jobs:
         run: uv python install 3.11
       - name: Run tests
         run: uv run --with PyYAML python -m unittest discover -s tests -v
-      - name: Check CLI
+      - name: Check module CLI
         run: uv run --with PyYAML python -m agent_bdd --help
+      - name: Check uvx entry point
+        run: uvx --from . harness --version
