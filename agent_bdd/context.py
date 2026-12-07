@@ -37,7 +37,7 @@ class ContextTrie:
 
 
 def _segments(value: str) -> list[str]:
-    return [part for part in value.replace("\\", "/").strip("/").split("/") if part and part != "."]
+    return [part for part in value.replace("\\", "/").strip("/").split("/") if part and part != "." and part != ".."]
 
 
 def load_context_trie(project_root: Path) -> ContextTrie:

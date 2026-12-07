@@ -13,6 +13,15 @@ class PredicateTests(unittest.TestCase):
     def test_missing_field_fails_comparison(self):
         self.assertFalse(evaluate_predicate({}, {"field": "x", "op": "eq", "value": 1}))
 
+    def test_unhashable_operator_is_reported_not_crashed(self):
+        errors = validate_contract({
+            "spec_version": 1, "id": "SAFE-002", "feature": "safe",
+            "given": {"state": [{"field": "x", "op": [], "value": 1}]},
+            "when": {"action": "noop"},
+            "then": {"assertions": [], "on_violation": "block"},
+        })
+        self.assertTrue(any("unsupported operator" in error for error in errors))
+
     def test_expression_like_input_is_not_a_valid_predicate(self):
         errors = validate_contract({
             "spec_version": 1, "id": "SAFE-001", "feature": "safe",

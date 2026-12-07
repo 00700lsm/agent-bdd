@@ -32,9 +32,9 @@ def _validate_predicate(predicate: Any, location: str) -> list[str]:
     operator = predicate.get("op")
     if not isinstance(field, str) or not field.strip():
         errors.append(f"{location}: 'field' must be a non-empty string")
-    if operator not in SUPPORTED_OPERATORS:
+    if not isinstance(operator, str) or operator not in SUPPORTED_OPERATORS:
         errors.append(f"{location}: unsupported operator {operator!r}")
-    if operator not in {"exists", "not_exists"} and "value" not in predicate:
+    if isinstance(operator, str) and operator not in {"exists", "not_exists"} and "value" not in predicate:
         errors.append(f"{location}: operator {operator!r} requires 'value'")
     return errors
 
@@ -77,7 +77,7 @@ def validate_contract(contract: Any, source: str = "<memory>") -> list[str]:
             for index, predicate in enumerate(assertions):
                 errors.extend(_validate_predicate(predicate, f"{source}: then.assertions[{index}]"))
         policy = then.get("on_violation", "block")
-        if policy not in ALLOWED_VIOLATIONS:
+        if not isinstance(policy, str) or policy not in ALLOWED_VIOLATIONS:
             errors.append(f"{source}: on_violation must be one of {sorted(ALLOWED_VIOLATIONS)}")
     return errors
 
@@ -121,7 +121,7 @@ def evaluate_contract_state(contract: dict[str, Any], state: Any) -> list[str]:
     for predicate in contract.get("given", {}).get("state", []):
         if not evaluate_predicate(state, predicate):
             failures.append(f"given predicate failed: {predicate}")
-    for predicate in contract.get('then', {}).get("assertions", []):
+    for predicate in contract.get("then", {}).get("assertions", []):
         if not evaluate_predicate(state, predicate):
             failures.append(f"then predicate failed: {predicate}")
     return failures
