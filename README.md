@@ -6,7 +6,7 @@
 
 ## 시작하기
 
-Pythonl�� 별도로 설치하거나 가상환경을 만들 필요 없이 [uv](https://docs.astral.sh/uv/)의 `uvx`로 실행할 수 있습니다. Python 3.10 이상이 필요합니다.
+Python을 별도로 설치하거나 가상환경을 만들 필요 없이 [uv](https://docs.astral.sh/uv/)의 `uvx`로 실행할 수 있습니다. Python 3.10 이상이 필요합니다.
 
 ### 새 프로젝트
 

@@ -9,7 +9,7 @@ DD-AGENT와 동일하게 SemVer 2.0.0과 Conventional Commits를 기반으로 �
 - **PATCH:** 하위 호환 버그 수정
 - **0.x:** 초기 개발 단계이며 안정 API를 보장하지 않음
 
-루트의 `VERSION` 파일을 현재 버전의 정본으로 사용한다. Python 패키지 버전(`pyproject.toml`)과 `agent_bdd.__version__ 도 릴리스 시 동일하게 맞춘다.
+루트의 `VERSION` 파일을 현재 버전의 정본으로 사용한다. Python 패키지 버전(`pyproject.toml`)과 `agent_bdd.__version__`도 릴리스 시 동일하게 맞춘다.
 
 릴리스 커밋에서는 `VERSION`, `pyproject.toml`, `agent_bdd/__init__.py`, `CHANGELOG.md`를 함께 갱신하고 `vX.Y.Z` 태그를 생성한다. 모든 커밋이 릴리스일 필요는 없다.
 
