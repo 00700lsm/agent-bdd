@@ -45,11 +45,13 @@ uv tool upgrade agent-bdd
 uvx --refresh --from git+https://github.com/00700lsm/agent-bdd.git harness --version
 ```
 
-특정 태그를 고정해 실행할 수도 있습니다.
+릴리스 태그가 발행된 뒤에는 해당 태그를 고정해 실행할 수 있습니다.
 
 ```bash
-uvx --from git+https://github.com/00700lsm/agent-bdd.git@v0.1.0 harness init .
+uvx --from git+https://github.com/00700lsm/agent-bdd.git@vX.Y.Z harness init .
 ```
+
+현재 저장소의 패키지 버전은 `0.1.0`이며, Git 릴리스 태그는 아직 발행하지 않았습니다.
 
 ## CLI
 
